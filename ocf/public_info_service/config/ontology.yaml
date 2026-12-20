@@ -1,0 +1,26 @@
+entities:
+- name: Location
+  description: A geographic place identified by latitude/longitude coordinates. Used
+    to answer "what's the weather in <place>" style questions.
+  relationships:
+  - has current weather conditions (temperature, wind speed) via weather_lookup_tap
+- name: Book
+  description: A published book, identified by title, author, or topic keyword, catalogued
+    by Open Library.
+  relationships:
+  - written by an Author
+  - searchable by title/author/keyword via book_lookup_tap
+- name: Country
+  description: 'A sovereign nation identified by its ISO 3166-1 alpha-2 country code
+    (e.g. "BR", "JP"), with reference facts: native name, capital, currency, official
+    languages.'
+  relationships:
+  - has one or more official Languages
+  - looked up by ISO country code via country_lookup_tap
+- name: TechnicalDocumentation
+  description: Microsoft product documentation, API references, and code samples (Microsoft
+    Learn), searchable by product/technology/topic name.
+  relationships:
+  - searched via mcp_microsoft_learn_microsoft_docs_search
+  - fetched in full via mcp_microsoft_learn_microsoft_docs_fetch
+  - code examples found via mcp_microsoft_learn_microsoft_code_sample_search

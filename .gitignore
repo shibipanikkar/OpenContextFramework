@@ -1,0 +1,10 @@
+.env
+active_model.json
+*.log
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+.idea/
+.vscode/

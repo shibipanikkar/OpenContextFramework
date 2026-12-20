@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>OCF Control Plane</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://unpkg.com/cytoscape@3.30.2/dist/cytoscape.min.js"></script>
+</head>
+<body>
+  <header>
+    <div class="header-row">
+      <div>
+        <h1 id="control-plane-title">OCF Control Plane</h1>
+        <p>Ontology, Semantic glossaries, and Access Control for every domain's Open Context Format (OCF).</p>
+      </div>
+      <button id="open-llm-connectivity-btn" class="secondary" type="button">🔌 Test LLM Connectivity</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="domain-list">
+      <div class="domain-list-header">
+        <h2>Domains</h2>
+        <button id="add-domain-btn" type="button">+ Add Domain</button>
+      </div>
+      <div id="domains"></div>
+    </section>
+
+    <section id="domain-detail" hidden>
+      <h2 id="detail-title"></h2>
+      <p id="detail-description"></p>
+
+      <div class="tabs" id="tabBar">
+        <button class="tab-btn active" data-tab="ontology" type="button">Ontology</button>
+        <button class="tab-btn" data-tab="taps" type="button">Context Taps</button>
+        <button class="tab-btn" data-tab="relationships" type="button">Tap Relationships</button>
+        <button class="tab-btn" data-tab="mcp" type="button">MCP Servers</button>
+        <button class="tab-btn" data-tab="markdown" type="button">View OCF</button>
+        <button class="tab-btn" data-tab="test-ocf" type="button">Test OCF</button>
+      </div>
+
+      <div class="tab-panel" data-tab-panel="ontology">
+        <!-- Plain editable YAML ontology — domains without a business ontology -->
+        <div id="plain-ontology-view" hidden>
+          <div class="panel">
+            <div id="ontology-editor"></div>
+            <button id="save-ontology">Save Ontology</button>
+          </div>
+        </div>
+
+        <!-- Business ontology (e.g. a domain's OWL/Turtle ontology) — graph + detail panel -->
+        <div id="business-ontology-view" hidden>
+          <div class="panel ontology-toolbar">
+            <input id="ontology-search" class="ontology-search-input" type="text"
+                   placeholder="Search classes… (highlights matches + neighbors)" />
+            <button id="view-ttl-btn" class="secondary" type="button">View TTL</button>
+          </div>
+
+          <div class="ontology-split">
+            <div class="panel ontology-graph-panel" id="ontology-graph-panel">
+              <div class="ontology-graph-controls">
+                <button id="ontology-zoom-in" class="secondary" type="button" title="Zoom in">+</button>
+                <button id="ontology-zoom-out" class="secondary" type="button" title="Zoom out">−</button>
+                <button id="ontology-fit" class="secondary" type="button" title="Fit whole graph in view">Fit</button>
+                <button id="ontology-fullscreen" class="secondary" type="button" title="Toggle fullscreen">⛶ Fullscreen</button>
+              </div>
+              <div id="ontology-graph"></div>
+            </div>
+
+            <div class="panel ontology-detail-panel">
+              <div id="ontology-detail-empty">Click a class node to view/edit its details.</div>
+              <div id="ontology-detail-content" hidden>
+                <h3 id="od-class-name"></h3>
+                <div class="od-label-row">
+                  <span id="od-class-label" class="od-class-label"></span>
+                  <span id="od-override-badge" class="override-badge" hidden>overridden</span>
+                </div>
+
+                <div class="od-section" id="od-editorial-note-section" hidden>
+                  <h4>Business Note</h4>
+                  <p id="od-editorial-note" class="editorial-note"></p>
+                </div>
+
+                <div class="od-section">
+                  <h4>Description (LLM-facing — editable)</h4>
+                  <textarea id="od-description" rows="6"></textarea>
+                </div>
+
+                <div class="od-section">
+                  <h4>Relationships (LLM-facing — editable, one per line)</h4>
+                  <textarea id="od-relationships" rows="5"></textarea>
+                </div>
+
+                <div class="od-actions">
+                  <button id="od-save" type="button">Save Override</button>
+                  <button id="od-reset" class="secondary" type="button">Reset to Business Default</button>
+                </div>
+
+                <div class="od-section">
+                  <h4>Attributes (<span id="od-attr-count"></span>)</h4>
+                  <div id="od-attributes" class="od-attributes"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" data-tab-panel="taps" hidden>
+        <div class="panel">
+          <div class="taps-toolbar">
+            <button id="add-tap-btn" type="button">+ Add ContextTap</button>
+          </div>
+          <div id="taps"></div>
+        </div>
+      </div>
+
+      <div class="tab-panel" data-tab-panel="relationships" hidden>
+        <div class="panel">
+          <p class="hint">
+            Advisory hints (not enforced) for how one ContextTap's result
+            commonly feeds another's argument — e.g. a "search" tool's
+            result field that must be passed verbatim into a "fetch" tool.
+            The LLM still decides whether/how to use these.
+          </p>
+          <div id="relationships-editor"></div>
+          <button id="save-relationships">Save Tap Relationships</button>
+        </div>
+      </div>
+
+      <div class="tab-panel" data-tab-panel="mcp" hidden>
+        <div class="panel">
+          <div class="taps-toolbar">
+            <button id="add-mcp-server-btn" type="button">+ Add MCP Server</button>
+          </div>
+          <div id="mcp-servers"></div>
+        </div>
+      </div>
+
+      <div class="tab-panel" data-tab-panel="markdown" hidden>
+        <div class="panel">
+          <pre id="markdown-view"></pre>
+          <button id="regenerate-markdown">Regenerate</button>
+        </div>
+      </div>
+
+      <!-- Test OCF — calls POST /ocf/{domain}/context directly, bypassing
+           the Orchestrator's decompose/dispatch/combine, so an ops user
+           can see exactly which ContextTaps this domain's OCF agent
+           chooses to call (and with what arguments/results) for a given
+           query, plus per-tap access-control denials for a given role. -->
+      <div class="tab-panel" data-tab-panel="test-ocf" hidden>
+        <div class="panel">
+          <p class="hint">
+            Calls this domain's OCF agent directly (no Orchestrator
+            routing) — shows the grounded summary plus every ContextTap
+            it called (with real arguments/results) or denied, so you can
+            verify tap selection and access control without going through
+            the full Chat UI.
+          </p>
+          <div class="ocf-test-toolbar">
+            <label>Role (optional — tests per-tap access control)</label>
+            <input id="ocf-test-role" type="text" placeholder="e.g. support_agent" />
+          </div>
+          <div class="ocf-test-messages" id="ocf-test-messages">
+            <p class="ocf-test-empty">Ask a question below to see how this domain's OCF agent responds.</p>
+          </div>
+          <form id="ocf-test-composer" class="ocf-test-composer">
+            <textarea id="ocf-test-input" rows="2" placeholder="Ask this domain's OCF a question…"></textarea>
+            <button type="submit" id="ocf-test-send-btn">Send</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Add/Edit ContextTap modal. Dynamic taps ("api"/"graphql" — no code
+       required) get every field below. Code-defined taps open the same
+       modal but in a restricted mode (see #tf-code-mode-hint) — only
+       Description is editable, since their Arguments/Type/Config are
+       fixed by the Python tool itself. -->
+  <div id="tap-modal" class="modal-overlay" hidden>
+    <div class="modal">
+      <h3 id="tap-modal-title">Add ContextTap</h3>
+      <p class="hint" id="tf-code-mode-hint" hidden>
+        This tap's logic is implemented in Python (<code>context_taps.py</code>)
+        — only its LLM-facing Description is editable here.
+        Arguments/Type/Config are fixed by the code.
+      </p>
+
+      <label>Tap ID</label>
+      <input id="tf-tap-id" placeholder="e.g. dispatch_lookup_tap" />
+
+      <label>Description (becomes the tool's LLM-facing docstring)</label>
+      <textarea id="tf-description" rows="3" placeholder="What this tap does, and when the LLM should use it."></textarea>
+
+      <div id="tf-type-field">
+        <label>Type</label>
+        <select id="tf-tap-type">
+          <option value="api">API</option>
+          <option value="graphql">GraphQL</option>
+          <option value="a2a">A2A Agent</option>
+          <option value="mcp">MCP (not executable here — use the MCP Servers tab instead)</option>
+        </select>
+      </div>
+
+      <div class="form-section" id="tf-args-section">
+        <label>Arguments</label>
+        <div id="tf-args"></div>
+        <button type="button" class="secondary" id="tf-add-arg">+ Add Argument</button>
+      </div>
+
+      <div class="form-section" id="tf-api-config">
+        <label>Method</label>
+        <select id="tf-api-method">
+          <option value="GET">GET</option>
+          <option value="POST">POST</option>
+        </select>
+        <label>Base URL setting</label>
+        <select id="tf-api-base-url"></select>
+        <label>Path template (use <code>{arg_name}</code> placeholders matching Arguments above)</label>
+        <input id="tf-api-path" placeholder="/dispatches/{dispatch_num}" />
+        <label>Query params (one "query_param_name: arg_name" per line)</label>
+        <textarea id="tf-api-query-params" rows="2"></textarea>
+        <label>Fixed query params (one "param_name: literal_value" per line — always sent, not from an argument, e.g. "current: temperature_2m,wind_speed_10m")</label>
+        <textarea id="tf-api-fixed-query-params" rows="2"></textarea>
+        <label>Body template (optional, JSON — for nested POST/PUT/PATCH bodies)</label>
+        <p class="hint">
+          For nested bodies, instead of Query params above. Use <code>"{arg_name}"</code>
+          to inject an argument's value anywhere. Leave blank to use Query params as a flat body.
+        </p>
+        <textarea id="tf-api-body-template" rows="4" placeholder='{"isPagingRequired": true, "entRefId": "{ent_ref_id}"}'></textarea>
+        <label>Headers (one "Header-Name: literal value" per line — no secrets)</label>
+        <textarea id="tf-api-headers" rows="2"></textarea>
+        <label>API key setting (optional)</label>
+        <select id="tf-api-key-setting"><option value="">(none)</option></select>
+        <label>API key header name</label>
+        <input id="tf-api-key-header" value="X-API-Key" />
+
+        <div class="form-section">
+          <label>Auth type</label>
+          <select id="tf-api-auth-type">
+            <option value="none">none</option>
+            <option value="bearer_static">bearer_static</option>
+            <option value="oauth2_client_credentials">oauth2_client_credentials</option>
+            <option value="basic">basic</option>
+          </select>
+
+          <div id="tf-api-bearer-static-config" hidden>
+            <label>Token env var (API_*-prefixed)</label>
+            <input id="tf-api-token-env" placeholder="API_MY_SERVER_TOKEN" />
+          </div>
+
+          <div id="tf-api-oauth2-config" hidden>
+            <label>Token URL</label>
+            <input id="tf-api-token-url" placeholder="https://auth.example.com/oauth/token" />
+            <label>Client ID</label>
+            <input id="tf-api-client-id" placeholder="your-client-id" />
+            <label>Client secret env var (API_*-prefixed)</label>
+            <input id="tf-api-client-secret-env" placeholder="API_MY_SERVER_CLIENT_SECRET" />
+            <label>Scope (optional)</label>
+            <input id="tf-api-scope" placeholder="api.read" />
+          </div>
+
+          <div id="tf-api-basic-config" hidden>
+            <label>Username env var (API_*-prefixed)</label>
+            <input id="tf-api-username-env" placeholder="API_MY_SERVER_USERNAME" />
+            <label>Password env var (API_*-prefixed)</label>
+            <input id="tf-api-password-env" placeholder="API_MY_SERVER_PASSWORD" />
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section" id="tf-graphql-config" hidden>
+        <label>Endpoint setting</label>
+        <select id="tf-gql-endpoint"></select>
+        <label>Query / mutation</label>
+        <textarea id="tf-gql-query" rows="5" placeholder="query($dispatchNum: String!) { dispatch(dispatchNum: $dispatchNum) { ... } }"></textarea>
+        <label>Variable mapping (one "graphqlVariableName: arg_name" per line)</label>
+        <textarea id="tf-gql-variables" rows="2"></textarea>
+        <label>Fixed variables (one "graphqlVariableName: literal_value" per line — always sent, not from an argument)</label>
+        <textarea id="tf-gql-fixed-variables" rows="2"></textarea>
+        <label>Headers (one "Header-Name: literal value" per line — no secrets)</label>
+        <textarea id="tf-gql-headers" rows="2"></textarea>
+        <label>API key setting (optional)</label>
+        <select id="tf-gql-key-setting"><option value="">(none)</option></select>
+        <label>API key header name</label>
+        <input id="tf-gql-key-header" value="X-API-Key" />
+
+        <div class="form-section">
+          <label>Auth type</label>
+          <select id="tf-gql-auth-type">
+            <option value="none">none</option>
+            <option value="bearer_static">bearer_static</option>
+            <option value="oauth2_client_credentials">oauth2_client_credentials</option>
+          </select>
+
+          <div id="tf-gql-bearer-static-config" hidden>
+            <label>Token env var (API_*-prefixed)</label>
+            <input id="tf-gql-token-env" placeholder="API_MY_SERVER_TOKEN" />
+          </div>
+
+          <div id="tf-gql-oauth2-config" hidden>
+            <label>Token URL</label>
+            <input id="tf-gql-token-url" placeholder="https://auth.example.com/oauth/token" />
+            <label>Client ID</label>
+            <input id="tf-gql-client-id" placeholder="your-client-id" />
+            <label>Client secret env var (API_*-prefixed)</label>
+            <input id="tf-gql-client-secret-env" placeholder="API_MY_SERVER_CLIENT_SECRET" />
+            <label>Scope (optional)</label>
+            <input id="tf-gql-scope" placeholder="api.read" />
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section" id="tf-a2a-config" hidden>
+        <p class="hint">
+          A2A (Agent2Agent protocol) — manually configured, no Agent
+          Card auto-discovery (most target agents don't expose a
+          reliable one). The LLM fills in one of the Arguments above
+          with whatever text it decides to send; that argument's value
+          is forwarded verbatim as the agent's message text via a
+          single <code>message/send</code> JSON-RPC call.
+        </p>
+        <label>Agent URL setting</label>
+        <select id="tf-a2a-agent-url"></select>
+        <label>Utterance argument (which Argument above to forward as the message text)</label>
+        <input id="tf-a2a-utterance-arg" placeholder="utterance" value="utterance" />
+
+        <div class="form-section">
+          <label>Auth type</label>
+          <select id="tf-a2a-auth-type">
+            <option value="none">none</option>
+            <option value="bearer_static">bearer_static</option>
+            <option value="oauth2_client_credentials">oauth2_client_credentials</option>
+          </select>
+
+          <div id="tf-a2a-bearer-static-config" hidden>
+            <label>Token env var (API_*-prefixed)</label>
+            <input id="tf-a2a-token-env" placeholder="API_MY_AGENT_TOKEN" />
+          </div>
+
+          <div id="tf-a2a-oauth2-config" hidden>
+            <label>Token URL</label>
+            <input id="tf-a2a-token-url" placeholder="https://auth.example.com/oauth/token" />
+            <label>Client ID</label>
+            <input id="tf-a2a-client-id" placeholder="your-client-id" />
+            <label>Client secret env var (API_*-prefixed)</label>
+            <input id="tf-a2a-client-secret-env" placeholder="API_MY_AGENT_CLIENT_SECRET" />
+            <label>Scope (optional)</label>
+            <input id="tf-a2a-scope" placeholder="api.read" />
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section" id="tf-mcp-config" hidden>
+        <p class="hint">
+          MCP tap type is accepted for future use but is not executable
+          here — register an MCP server via the "MCP Servers" tab
+          instead; its tools are discovered automatically, not authored
+          here. Saving an "mcp"-type tap directly will be rejected.
+        </p>
+      </div>
+
+      <div class="form-section" id="tf-test-section">
+        <label>Sample arguments for "Test" (JSON object)</label>
+        <textarea id="tf-sample-args" rows="2" placeholder='{"dispatch_num": "D123"}'></textarea>
+        <button type="button" class="secondary" id="tf-test-btn">Test (not saved)</button>
+        <pre id="tf-test-result" class="test-result" hidden></pre>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="tf-save-btn">Save</button>
+        <button type="button" class="secondary" id="tf-cancel-btn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add/Edit Domain modal — a domain is just data (ocf/domains.yaml +
+       its config/ folder); no Python package required. See
+       ocf/registry.py. -->
+  <div id="domain-modal" class="modal-overlay" hidden>
+    <div class="modal">
+      <h3 id="domain-modal-title">Add Domain</h3>
+
+      <label>Domain key (lowercase snake_case, e.g. "warranty_claims")</label>
+      <input id="df-domain-key" placeholder="warranty_claims" />
+
+      <label>Display name</label>
+      <input id="df-display-name" placeholder="Warranty Claims" />
+
+      <label>Description</label>
+      <textarea id="df-description" rows="3" placeholder="What this domain covers."></textarea>
+
+      <label>Status</label>
+      <select id="df-status">
+        <option value="active">active</option>
+        <option value="coming_soon">coming_soon</option>
+      </select>
+
+      <div class="modal-actions">
+        <button type="button" id="df-save-btn">Save</button>
+        <button type="button" class="secondary" id="df-cancel-btn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add/Edit MCP Server modal -->
+  <div id="mcp-modal" class="modal-overlay" hidden>
+    <div class="modal">
+      <h3 id="mcp-modal-title">Add MCP Server</h3>
+
+      <label>Server name (unique within domain)</label>
+      <input id="mf-server-name" placeholder="e.g. microsoft_learn" />
+
+      <label>Transport</label>
+      <select id="mf-transport">
+        <option value="streamable_http">streamable_http</option>
+        <option value="stdio">stdio</option>
+      </select>
+
+      <div id="mf-streamable-http-config">
+        <label>URL</label>
+        <input id="mf-url" placeholder="https://example.com/mcp" />
+        <label class="inline"><input type="checkbox" id="mf-verify-ssl" checked /> Verify SSL (uncheck for self-signed certs)</label>
+      </div>
+
+      <div id="mf-stdio-config" hidden>
+        <label>Command</label>
+        <input id="mf-command" placeholder="e.g. npx" />
+        <label>Arguments (one per line)</label>
+        <textarea id="mf-args" rows="3" placeholder="@modelcontextprotocol/server-example"></textarea>
+      </div>
+
+      <div class="form-section">
+        <label>Auth type</label>
+        <select id="mf-auth-type">
+          <option value="none">none</option>
+          <option value="bearer_static">bearer_static</option>
+          <option value="oauth2_client_credentials">oauth2_client_credentials</option>
+        </select>
+
+        <div id="mf-bearer-static-config" hidden>
+          <label>Token env var (MCP_*-prefixed)</label>
+          <input id="mf-token-env" placeholder="MCP_MY_SERVER_TOKEN" />
+        </div>
+
+        <div id="mf-oauth2-config" hidden>
+          <label>Token URL</label>
+          <input id="mf-token-url" placeholder="https://auth.example.com/oauth/token" />
+          <label>Client ID</label>
+          <input id="mf-client-id" placeholder="your-client-id" />
+          <label>Client secret env var (MCP_*-prefixed)</label>
+          <input id="mf-client-secret-env" placeholder="MCP_MY_SERVER_CLIENT_SECRET" />
+          <label>Scope (optional)</label>
+          <input id="mf-scope" placeholder="api.read" />
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="mf-save-btn">Save</button>
+        <button type="button" class="secondary" id="mf-cancel-btn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Test LLM Connectivity — standalone, domain-agnostic sanity check:
+       send one question straight to a selected model, bypassing
+       OCF/ContextTap/Orchestrator entirely, to verify gateway
+       credentials/routing. See common/llm_connectivity.py. -->
+  <div id="llm-connectivity-modal" class="modal-overlay" hidden>
+    <div class="modal">
+      <h3>Test LLM Connectivity</h3>
+      <p class="hint">
+        Sends one message directly to the selected model — no
+        ContextTaps, no domain, no Orchestrator routing — just a
+        sanity check that the gateway credentials/routing work.
+      </p>
+
+      <div id="llm-active-model-status" class="llm-active-model-status"></div>
+
+      <label>Model</label>
+      <select id="llm-test-model"></select>
+
+      <label>Question</label>
+      <textarea id="llm-test-question" rows="2">Say hello in one short sentence, and name which model you are.</textarea>
+
+      <div class="modal-actions">
+        <button type="button" id="llm-test-run-btn">Test</button>
+        <button type="button" class="secondary" id="llm-test-close-btn">Close</button>
+      </div>
+
+      <div id="llm-test-result" class="llm-test-result" hidden>
+        <div class="llm-test-meta"></div>
+        <pre></pre>
+        <div class="modal-actions">
+          <button type="button" id="llm-set-active-btn" class="secondary" hidden>✅ Set as Active Model for OCF</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./config.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

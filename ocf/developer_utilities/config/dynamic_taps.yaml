@@ -1,0 +1,48 @@
+taps:
+- tap_id: currency_exchange_tap
+  tap_type: api
+  description: Get the current exchange rate to convert an amount from one currency
+    to another (ISO 4217 currency codes, e.g. USD, EUR, GBP).
+  args_schema:
+  - name: amount
+    type: number
+    required: true
+    description: ''
+  - name: from_currency
+    type: string
+    required: true
+    description: ''
+  - name: to_currency
+    type: string
+    required: true
+    description: ''
+  config:
+    method: GET
+    base_url_setting: frankfurter_api_base_url
+    path_template: /latest
+    query_params:
+      amount: amount
+      from: from_currency
+      to: to_currency
+    fixed_query_params: {}
+    headers: {}
+    auth:
+      type: none
+- tap_id: dev_board_agent_tap
+  tap_type: a2a
+  description: Posts a message to the public A2A Board test agent at a2aboard.com
+    and returns its response (including a permalink, since messages are published
+    publicly). Use this tool whenever the user explicitly mentions "a2aboard", "A2A
+    Board", or asks to "post/send a message to the A2A board/agent" — it is NOT a
+    general knowledge source, only a demo A2A protocol endpoint that echoes/publishes
+    whatever text it receives.
+  args_schema:
+  - name: utterance
+    type: string
+    required: true
+    description: ''
+  config:
+    agent_url_setting: dev_board_agent_url
+    utterance_arg: utterance
+    auth:
+      type: none

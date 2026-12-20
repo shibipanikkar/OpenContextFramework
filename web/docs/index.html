@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Open Context Framework (OCF) Agentic Platform — User Guide</title>
+<style>
+  :root {
+    --bg: #0f172a; --panel: #1e293b; --border: #334155; --text: #e2e8f0;
+    --muted: #94a3b8; --accent: #38bdf8; --green: #22c55e; --amber: #f59e0b; --red: #ef4444;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+  a { color: var(--accent); }
+  code, pre { font-family: 'SFMono-Regular', Consolas, Menlo, monospace; }
+  code { background: #0b1222; border: 1px solid var(--border); border-radius: 4px; padding: .1rem .35rem; font-size: .88em; }
+  pre { background: #0b1222; border: 1px solid var(--border); border-radius: 8px; padding: .9rem 1rem; overflow-x: auto; }
+  pre code { background: none; border: none; padding: 0; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: .92rem; }
+  th, td { border: 1px solid var(--border); padding: .5rem .7rem; text-align: left; vertical-align: top; }
+  th { background: #16223a; color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; }
+
+  .layout { display: flex; min-height: 100vh; }
+  nav.sidebar { width: 280px; flex-shrink: 0; background: #0b1222; border-right: 1px solid var(--border); padding: 1.5rem 1rem; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+  nav.sidebar h2 { font-size: 1rem; color: var(--accent); margin: 0 0 .25rem 0; }
+  nav.sidebar .subtitle { color: var(--muted); font-size: .78rem; margin-bottom: 1.25rem; }
+  nav.sidebar ul { list-style: none; margin: 0; padding: 0; }
+  nav.sidebar li { margin: 0; }
+  nav.sidebar a.toc-link { display: block; padding: .35rem .6rem; border-radius: 6px; color: var(--muted); text-decoration: none; font-size: .87rem; }
+  nav.sidebar a.toc-link:hover { background: var(--panel); color: var(--text); }
+  nav.sidebar .toc-section { margin-top: 1rem; font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; color: #64748b; padding: 0 .6rem; }
+
+  main.content { flex: 1; padding: 2.5rem 3rem 6rem; max-width: 980px; }
+  main.content h1 { font-size: 1.9rem; margin-bottom: .25rem; }
+  main.content > p.lede { color: var(--muted); font-size: 1.05rem; margin-top: 0; }
+  section { margin-top: 3rem; padding-top: .5rem; border-top: 1px solid var(--border); }
+  section:first-of-type { border-top: none; }
+  section h2 { font-size: 1.45rem; color: var(--accent); display: flex; align-items: center; gap: .5rem; }
+  section h3 { font-size: 1.15rem; margin-top: 1.75rem; }
+  section h4 { font-size: 1rem; color: var(--muted); margin-top: 1.25rem; }
+
+  .callout { border-radius: 8px; padding: .9rem 1.1rem; margin: 1.25rem 0; font-size: .92rem; }
+  .callout.note { background: #0c2a44; border: 1px solid #1d6fa5; }
+  .callout.warn { background: #3a2305; border: 1px solid var(--amber); }
+  .callout.danger { background: #3a0c0c; border: 1px solid var(--red); }
+  .callout strong { display: block; margin-bottom: .25rem; }
+
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.25rem; margin: 1rem 0; }
+  .badge { display: inline-block; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; border-radius: 999px; padding: .15rem .55rem; margin-right: .3rem; }
+  .badge.api { background: #22c55e; color: #052e16; }
+  .badge.graphql { background: #a855f7; color: #faf5ff; }
+  .badge.mcp { background: #8b5cf6; color: #f5f3ff; }
+  .badge.a2a { background: #0ea5e9; color: #032530; }
+
+  .flow { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin: 1.5rem 0; }
+  .flow .box { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: .7rem 1rem; font-size: .9rem; text-align: center; }
+  .flow .arrow { color: var(--muted); font-size: 1.2rem; }
+
+  ol.steps { padding-left: 1.3rem; }
+  ol.steps > li { margin-bottom: .6rem; }
+
+  .top-link { position: fixed; bottom: 1.5rem; right: 1.5rem; background: var(--panel); border: 1px solid var(--border); color: var(--muted); text-decoration: none; padding: .5rem .9rem; border-radius: 999px; font-size: .8rem; }
+  .top-link:hover { color: var(--text); border-color: var(--accent); }
+
+  footer { color: var(--muted); font-size: .8rem; padding: 2rem 3rem; border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <nav class="sidebar" id="toc">
+    <h2>Open Context Framework (OCF)</h2>
+    <div class="subtitle">User Guide</div>
+    <ul>
+      <li><a class="toc-link" href="#intro">Introduction</a></li>
+      <li><a class="toc-link" href="#what-is-ocf">1. What is OCF?</a></li>
+      <li><a class="toc-link" href="#architecture">2. Architecture &amp; data flow</a></li>
+      <li><a class="toc-link" href="#get-project">3. Get the project &amp; set up locally</a></li>
+      <li><a class="toc-link" href="#run-platform">4. Run the platform</a></li>
+      <li><a class="toc-link" href="#create-domain">5. Create your domain</a></li>
+      <li><a class="toc-link" href="#context-taps">6. Add Context Taps</a></li>
+      <li><a class="toc-link" href="#build-ocf">7. Build out the rest of the OCF</a></li>
+      <li><a class="toc-link" href="#test-ocf">8. Test your OCF</a></li>
+      <li><a class="toc-link" href="#build-your-own-agent">9. Build your own agent</a></li>
+      <li><a class="toc-link" href="#manage">10. Manage OCFs in the Control Plane</a></li>
+      <li><a class="toc-link" href="#security">11. Security model</a></li>
+      <li><a class="toc-link" href="#deploy">12. Deployment</a></li>
+      <li><a class="toc-link" href="#troubleshooting">13. Troubleshooting</a></li>
+    </ul>
+  </nav>
+
+  <main class="content">
+    <h1>Open Context Framework (OCF) Agentic Platform</h1>
+    <p class="lede">A complete guide for any business unit to bring their own APIs, GraphQL services, MCP servers, and A2A agents onto this platform — author an Open Context Format (OCF) for their domain through the Control Plane, with no code required for most integrations.</p>
+
+    <section id="intro">
+      <p>
+        This guide walks a new business unit (BU) through everything needed to adopt this
+        platform for their own domain: understanding the OCF concept, standing up the
+        platform locally, authoring a domain's Context Taps and governance metadata entirely
+        through the Control Plane UI, testing it, and — importantly — building <strong>your own</strong>
+        agent/application to consume the resulting context, since the included Chat UI
+        (<code>web/chat</code>) is only one example front-end, not a required part of adopting this platform.
+      </p>
+    </section>
+
+    <section id="what-is-ocf">
+      <h2>1. What is OCF (Open Context Format)?</h2>
+      <p>
+        <strong>OCF is a standard, repeatable way to represent "how to gather grounded context
+        for a domain"</strong> — independent of whatever APIs, GraphQL services, MCP servers, or
+        parameterized SQL sit underneath. It is designed to be adopted by any team, for any
+        domain, without reinventing how context-gathering is modeled each time.
+      </p>
+
+      <div class="callout note">
+        <strong>The key idea: OCF builds context, it does not answer.</strong>
+        An OCF is not an agent that answers the end user or takes an action. Its only job is:
+        given a query, decide which of its registered capabilities (ContextTaps) are relevant,
+        call them, and hand back a grounded, structured context object. A calling <em>Agent</em>
+        (the included Orchestrator, or your own agent — see §9) is the one that reads that
+        context and decides how to respond or what action to take.
+      </div>
+
+      <h3>The 5 sections of every OCF</h3>
+      <table>
+        <tr><th>Section</th><th>What it is</th></tr>
+        <tr><td><strong>Context Taps</strong></td><td>The actual callable capabilities for this domain — a REST API call, a GraphQL query, an MCP server's discovered tool, or an A2A (Agent2Agent protocol) call to an external agent.</td></tr>
+        <tr><td><strong>Ontology</strong></td><td>The entity/relationship model for the domain in plain business language, bridging how a user phrases a question to which tap(s) resolve it.</td></tr>
+        <tr><td><strong>Semantic</strong></td><td>A field-level glossary per ContextTap — what each input argument expects and what each output field means.</td></tr>
+        <tr><td><strong>Tap Relationships</strong></td><td>Advisory (not enforced) hints describing how one tap's result commonly feeds another's argument — e.g. "pass this search result field verbatim into that fetch tool's argument."</td></tr>
+        <tr><td><strong>Access Control</strong></td><td>An allowed-roles list per tap. The agent always knows a tap exists, but execution is denied at call time if the caller's role isn't permitted.</td></tr>
+      </table>
+
+      <p>Each <strong>domain</strong> (a business area — e.g. "Customer Support", "Developer Utilities") has exactly one OCF. A domain needs <strong>no Python package at all</strong> by default — it is pure data, authored entirely through the Control Plane.</p>
+    </section>
+
+    <section id="architecture">
+      <h2>2. Architecture &amp; data flow</h2>
+      <div class="flow">
+        <div class="box">User / Your Agent</div>
+        <div class="arrow">→</div>
+        <div class="box">Orchestrator<br><small>(decompose → dispatch → combine)</small></div>
+        <div class="arrow">→</div>
+        <div class="box">Sub Agent<br><small>(one per domain, generic)</small></div>
+        <div class="arrow">→</div>
+        <div class="box">OCF agent<br><small>(reasoning → execute taps → summarize)</small></div>
+        <div class="arrow">→</div>
+        <div class="box">Context Taps<br><small>API / GraphQL / MCP / A2A</small></div>
+      </div>
+      <p>
+        The Orchestrator layer is <strong>optional</strong> — it exists to route a free-form question
+        across one or more domains and synthesize a final natural-language answer. If your own
+        agent already knows which domain it needs, it can call that domain's OCF directly and
+        skip the Orchestrator entirely (see §9).
+      </p>
+      <h3>How ContextTaps are authored</h3>
+      <table>
+        <tr><th>Type</th><th>How it's added</th><th>Code required?</th></tr>
+        <tr><td><span class="badge api">API</span></td><td>Control Plane "+ Add ContextTap" — method, URL template, query/path params, auth</td><td>No</td></tr>
+        <tr><td><span class="badge graphql">GraphQL</span></td><td>Control Plane "+ Add ContextTap" — endpoint, query, variable mapping, auth</td><td>No</td></tr>
+        <tr><td><span class="badge mcp">MCP</span></td><td>Control Plane "MCP Servers" tab — register the server URL once, every tool it exposes is auto-discovered</td><td>No</td></tr>
+        <tr><td><span class="badge a2a">A2A</span></td><td>Control Plane "+ Add ContextTap" — agent URL, a free-text utterance argument, auth</td><td>No</td></tr>
+      </table>
+      <p>A domain only needs a real Python package if a tap requires genuine control flow a single HTTP/GraphQL/MCP/A2A call can't express (loops, branching, multi-step orchestration) — the normal path for a new BU is 100% data, authored in the UI.</p>
+    </section>
+
+    <section id="get-project">
+      <h2>3. Get the project and set up locally</h2>
+      <pre><code>git clone &lt;this repo's URL&gt; open-context-framework
+cd open-context-framework
+
+python -m venv .venv
+.venv\Scripts\activate            # Windows (or source .venv/bin/activate on Linux/Mac)
+pip install -r requirements.txt
+cp .env.example .env              # fill in real values — see §4</code></pre>
+      <div class="callout warn">
+        <strong>Always run through <code>.venv</code>, not a bare <code>python</code>.</strong>
+        An un-activated shell's <code>python</code>/<code>pip</code> commonly resolves to a different,
+        global Python install missing this project's pinned packages. Activate the venv first,
+        or invoke <code>.venv\Scripts\python</code> directly.
+      </div>
+    </section>
+
+    <section id="run-platform">
+      <h2>4. Run the platform</h2>
+
+      <h3>4.1 Configure your own LLM credentials</h3>
+      <p>This platform is LLM-vendor-agnostic (see <code>common/llm_auth.py</code> and <code>common/llm_providers.py</code>). Copy <code>.env.example</code> to <code>.env</code> and fill in <strong>one</strong> of the shapes below — this project ships no working credentials of its own:</p>
+      <pre><code># Option 1 — direct OpenAI or Anthropic API (simplest, no gateway)
+LLM_PROVIDER=openai
+OPENAI_API_KEY=&lt;your api key&gt;
+LLM_MODEL=gpt-4o-mini
+
+# Option 2 — Claude/Gemini behind an enterprise gateway (OAuth2 client_credentials, RFC 6749)
+CLIENT_ID=&lt;your client id&gt;
+CLIENT_SECRET=&lt;your client secret&gt;
+LLM_AUTH_BACKEND=generic
+LLM_AUTH_TOKEN_URL=&lt;your gateway's OAuth2 token endpoint&gt;
+LLM_BASE_URL=&lt;your gateway's genai/vertex route&gt;
+LLM_MODEL=claude-sonnet-5
+CLAUDE_REGION=&lt;your region&gt;
+LLM_GCP_PROJECT=&lt;your gcp project&gt;
+
+# Option 3 — a gateway using HTTP Basic auth instead of OAuth2
+LLM_CLIENT_ID=&lt;your client id&gt;
+LLM_CLIENT_SECRET=&lt;your client secret&gt;
+LLM_OPENAI_DEV_BASE_URL=&lt;your gateway's OpenAI-compatible route&gt;
+
+# While waiting on real credentials, exercise the full pipeline with a
+# deterministic stub instead:
+LLM_STUB_MODE=false</code></pre>
+      <p>Once credentials are confirmed, use the Control Plane's <strong>"🔌 Test LLM Connectivity"</strong> module (header button) to verify a model before relying on it, then <strong>"✅ Set as Active Model for OCF"</strong> to promote it live — no restart needed.</p>
+
+      <h3>4.2 Brand the Control Plane and Chat UI for your BU</h3>
+      <p>Edit <code>web/control-plane/config.js</code>:</p>
+      <pre><code>window.APP_CONFIG = {
+  API_BASE_URL: "http://localhost:9001",
+  API_KEY: "",
+  CONTROL_PLANE_TITLE: "&lt;Your Team&gt; OCF Control Plane",
+};</code></pre>
+      <p>Similarly, edit the sidebar brand text and <code>&lt;title&gt;</code> in <code>web/chat/index.html</code> if you choose to use that reference Chat UI (see §9 for why this is optional).</p>
+
+      <h3>4.3 Start the backend and the Control Plane UI</h3>
+      <pre><code># 1. Start the consolidated backend
+.venv\Scripts\python -m uvicorn main:app --port 9001
+
+# 2. Serve the Control Plane UI (any static file server works)
+.venv\Scripts\python -m http.server 8081 --directory web/control-plane
+
+# 3. (Optional) Serve the example Chat UI
+.venv\Scripts\python -m http.server 8080 --directory web/chat</code></pre>
+      <p>Open <code>http://localhost:8081</code> for the Control Plane — this is where the rest of this guide happens.</p>
+    </section>
+
+    <section id="create-domain">
+      <h2>5. Create your domain</h2>
+      <ol class="steps">
+        <li>In the Control Plane, click <strong>"+ Add Domain"</strong>.</li>
+        <li>Fill in:
+          <table>
+            <tr><th>Field</th><th>Guidance</th></tr>
+            <tr><td>Domain key</td><td>A short, stable, snake_case identifier (e.g. <code>customer_support</code>) — used in URLs and config paths, cannot be changed later.</td></tr>
+            <tr><td>Display name</td><td>Human-readable name shown in the UI (e.g. "Customer Support").</td></tr>
+            <tr><td>Description</td><td><strong>This is the single most important field for routing.</strong> If you use the Orchestrator, this description is the <em>only</em> signal used to decide whether a user's question belongs to your domain. Write it as an explicit list of the kinds of questions/trigger phrases your domain answers — vague descriptions cause misrouting.</td></tr>
+            <tr><td>Status</td><td><code>active</code> (available for use) or <code>coming_soon</code> (visible but not yet routable).</td></tr>
+          </table>
+        </li>
+        <li>Click <strong>Create</strong>. This creates an empty <code>ocf/&lt;domain_key&gt;/config/</code> folder — no code required.</li>
+      </ol>
+      <div class="callout note">
+        <strong>Writing a good description</strong>
+        Prefer: <em>"Answers questions about: (1) X; (2) Y. Use this domain for: &lt;trigger phrase list&gt;."</em>
+        over a single vague sentence. A domain with a weak description will either never get
+        routed to, or will incorrectly absorb unrelated queries.
+      </div>
+    </section>
+
+    <section id="context-taps">
+      <h2>6. Add Context Taps</h2>
+      <p>Open your domain → <strong>Context Taps</strong> tab → <strong>"+ Add ContextTap"</strong> (for API/GraphQL/A2A) or the <strong>MCP Servers</strong> tab (for MCP).</p>
+
+      <h3><span class="badge api">API</span> REST API tap</h3>
+      <table>
+        <tr><th>Field</th><th>Notes</th></tr>
+        <tr><td>Tap ID</td><td>Stable snake_case id, e.g. <code>customer_data_lookup_tap</code>.</td></tr>
+        <tr><td>Description</td><td>Becomes the tool's LLM-facing docstring — be specific about what it does and when to use it.</td></tr>
+        <tr><td>Arguments</td><td>Name/type/required for each input the LLM must supply.</td></tr>
+        <tr><td>Method / Path template</td><td><code>path_template</code> supports <code>{arg_name}</code> placeholders for <strong>path segments</strong> (e.g. <code>/v3/{fulfillment_id}/{buid}</code>), not just query params.</td></tr>
+        <tr><td>Base URL setting</td><td>Must be a <em>name</em> from the server's allow-list, never a literal URL — see §11.</td></tr>
+        <tr><td>Query params</td><td>Maps a query parameter name to the argument that supplies its value.</td></tr>
+        <tr><td>Auth type</td><td><code>none</code>, <code>bearer_static</code>, <code>oauth2_client_credentials</code>, or <code>basic</code> — see below.</td></tr>
+      </table>
+
+      <h4>Auth types available for API/GraphQL/A2A taps</h4>
+      <table>
+        <tr><th>Type</th><th>Config fields</th><th>When to use</th></tr>
+        <tr><td><code>none</code></td><td>—</td><td>Public, unauthenticated APIs.</td></tr>
+        <tr><td><code>bearer_static</code></td><td><code>token_env</code></td><td>A long-lived static API token/key.</td></tr>
+        <tr><td><code>oauth2_client_credentials</code></td><td><code>token_url</code>, <code>client_id</code>, <code>client_secret_env</code>, <code>scope</code></td><td>Enterprise APIs behind an OAuth2 token endpoint.</td></tr>
+        <tr><td><code>basic</code></td><td><code>username_env</code>, <code>password_env</code></td><td>HTTP Basic auth — common for internal enterprise APIs.</td></tr>
+      </table>
+      <div class="callout danger">
+        <strong>Never type a literal secret into the Control Plane.</strong>
+        Every secret field (<code>token_env</code>, <code>client_secret_env</code>, <code>username_env</code>,
+        <code>password_env</code>) must be the <em>name</em> of an environment variable, prefixed
+        <code>API_</code> for dynamic taps or <code>MCP_</code> for MCP servers. Put the real value only
+        in your local <code>.env</code> (never committed). This prevents a Control-Plane-authored
+        tap from exfiltrating an unrelated secret already configured for something else in the
+        running process.
+      </div>
+
+      <h3><span class="badge graphql">GraphQL</span> tap</h3>
+      <p>Same pattern as API, but configured with an endpoint setting, a GraphQL query string, and a variable mapping (argument name → GraphQL variable name).</p>
+
+      <h3><span class="badge mcp">MCP</span> server registration</h3>
+      <ol class="steps">
+        <li>Open the domain's <strong>MCP Servers</strong> tab → "+ Add MCP Server".</li>
+        <li>Fill in: server name, transport (<code>streamable_http</code>), URL, Verify SSL (uncheck if the server sits behind a corporate TLS-inspecting proxy that fails verification), and auth type.</li>
+        <li>Save — every tool the server exposes is automatically discovered and merged into your domain's OCF as <code>mcp_&lt;server&gt;_&lt;tool&gt;</code> taps, using the server's own tool descriptions.</li>
+      </ol>
+
+      <h3><span class="badge a2a">A2A</span> Agent2Agent tap</h3>
+      <p>Unlike MCP, there is no reliable Agent Card discovery for most real-world A2A agents, so an A2A tap is authored like an API tap: one tap per external agent, with a single free-text <code>utterance</code> argument that the LLM fills in and forwards verbatim via a <code>message/send</code> JSON-RPC call.</p>
+
+      <h3>Test a tap immediately after creating it</h3>
+      <p>Every tap has a built-in "Test" action in its card — supply sample arguments and see the real result (or error) without needing a full OCF/LLM call. Use this to confirm connectivity and auth before relying on it in reasoning.</p>
+    </section>
+
+    <section id="build-ocf">
+      <h2>7. Build out the rest of the OCF</h2>
+      <p>Once your Context Taps work, fill in the remaining 4 sections from the same domain's Control Plane tabs:</p>
+      <h3>Ontology</h3>
+      <p>Add entities in plain language, each with a description and a list of relationships referencing your tap IDs by name (e.g. "has current weather conditions via <code>weather_lookup_tap</code>"). This is pure grounding text — it has no programmatic link to the tap, but gives the LLM a conceptual bridge from user phrasing to the right tool.</p>
+      <h3>Semantic</h3>
+      <p>For each tap, document each input argument ("Input - ...") and key output field ("Output - ..."), including nested paths (e.g. <code>country.capital</code>, <code>docs[].title</code>). This is optional but strongly recommended for any tap whose field names aren't self-explanatory.</p>
+      <h3>Tap Relationships</h3>
+      <p>If one tap's result commonly feeds another's argument (a classic example: a "search" tool's result field must be passed <em>verbatim</em> into a "fetch" tool's argument), document that explicitly here. This is advisory, not enforced — the ReAct loop still decides at runtime — but measurably improves reliability for search→fetch style chains.</p>
+      <h3>Access Control</h3>
+      <p>Set an allowed-roles list per tap if some capabilities should be restricted to certain callers. Leave empty for unrestricted. The LLM is always told a tap exists (so it can reason about it), but execution is denied at call time if the caller's <code>role</code> isn't permitted — the denial and its reason are returned in the response (<code>contexttaps_denied</code>), not hidden.</p>
+      <p>Every edit here is persisted to <code>ocf/&lt;domain&gt;/config/*.yaml</code>, and the generated <code>ocf/generated/&lt;Domain&gt;_OCF.md</code> is regenerated immediately — view it anytime from the <strong>"View OCF"</strong> tab.</p>
+    </section>
+
+    <section id="test-ocf">
+      <h2>8. Test your OCF</h2>
+      <p>Use the <strong>"Test OCF"</strong> tab to call your domain's OCF directly — bypassing any Orchestrator routing — good for verifying tap selection and access control in isolation before wiring up a consuming agent:</p>
+      <ol class="steps">
+        <li>Open your domain → <strong>Test OCF</strong> tab.</li>
+        <li>Type a natural-language question that should trigger one or more of your taps.</li>
+        <li>Optionally set a <code>role</code> to test access control denials.</li>
+        <li>Review: the summary, each tap's arguments/result/error, and any denied taps.</li>
+      </ol>
+      <p>Test single-tap prompts first (confirms precise tap selection), then multi-tap prompts (confirms the model doesn't over- or under-call), then a prompt that should trigger <em>no</em> tap (confirms the model doesn't fabricate arguments it wasn't given).</p>
+    </section>
+
+    <section id="build-your-own-agent">
+      <h2>9. Build your own agent</h2>
+      <div class="callout note">
+        <strong><code>web/chat</code> is just one example front-end, not a required part of this platform.</strong>
+        It demonstrates one way to consume OCF context (through the Orchestrator, with a chat
+        UI, visualizations, streaming progress, etc.), but any BU is free to build their own
+        agent, batch job, or automation that calls this platform's APIs directly — in whatever
+        language or framework fits their existing stack.
+      </div>
+      <p>There are two integration options, depending on what your agent needs:</p>
+
+      <h3>Option A — call a domain's OCF directly (raw grounded context)</h3>
+      <p>Best when your own agent already knows which domain it wants and just needs grounded context to reason over itself. No Orchestrator routing, no final-answer synthesis — you get the raw tap results back and decide what to do with them.</p>
+      <pre><code>curl http://localhost:9001/ocf/domains   # list every registered OCF domain
+
+curl -X POST http://localhost:9001/ocf/&lt;your_domain_key&gt;/context \
+  -H "Content-Type: application/json" \
+  -H "X-Backend-Api-Key: &lt;BACKEND_API_KEY, if configured&gt;" \
+  -d '{"query": "Get customer site details for partySiteId S11671285174", "role": "support_agent"}'</code></pre>
+      <p>Returns:</p>
+      <pre><code>{
+  "domain": "...", "status": "...",
+  "ontology_context": "...", "semantic_glossary": {...},
+  "contexttaps_used": [{"tap_id": "...", "args": {...}, "result": {...}, "error": null}],
+  "contexttaps_denied": [...],
+  "summary": "..."
+}</code></pre>
+
+      <h3>Option B — full Orchestrator (routing across domains + synthesized answer)</h3>
+      <p>Best for a general-purpose chat/assistant front-end that doesn't know in advance which domain(s) a free-form question touches.</p>
+      <pre><code>curl -X POST http://localhost:9001/orchestrator/ask \
+  -H "Content-Type: application/json" \
+  -H "X-Backend-Api-Key: &lt;BACKEND_API_KEY, if configured&gt;" \
+  -d '{"question": "What is the weather in Tokyo?", "role": "support_agent"}'</code></pre>
+      <p>Returns <code>{"answer": ..., "domains_used": [...], "sub_agent_responses": {...}, "visualizations": [...]}</code>. A streaming variant, <code>POST /orchestrator/ask/stream</code>, emits Server-Sent Events with live progress for slower (1-2 min) queries — useful for a custom UI that wants to show step-by-step activity instead of a static spinner.</p>
+
+      <h3>Both options</h3>
+      <ul>
+        <li>Per-tap access control (§7) is enforced identically regardless of which option/caller is used.</li>
+        <li><code>X-Backend-Api-Key</code> is only required if <code>BACKEND_API_KEY</code> is set server-side.</li>
+        <li>Neither option requires any of the included frontends — they are plain HTTP/JSON APIs callable from any language.</li>
+      </ul>
+    </section>
+
+    <section id="manage">
+      <h2>10. Manage OCFs in the Control Plane</h2>
+      <table>
+        <tr><th>Action</th><th>Where</th></tr>
+        <tr><td>Edit a domain's description/status</td><td>Domain card → "Edit"</td></tr>
+        <tr><td>Edit/delete a ContextTap</td><td>Context Taps tab → tap card</td></tr>
+        <tr><td>View the generated OCF markdown</td><td>"View OCF" tab (what's actually injected into the agent's reasoning)</td></tr>
+        <tr><td>Force-regenerate the markdown</td><td>"View OCF" tab → "Regenerate"</td></tr>
+        <tr><td>Test the OCF in isolation</td><td>"Test OCF" tab (see §8)</td></tr>
+        <tr><td>Delete a domain</td><td>Domain card → "Delete" (only for pure-config domains with no Python package)</td></tr>
+      </table>
+    </section>
+
+    <section id="security">
+      <h2>11. Security model</h2>
+      <h3>Why base URLs are a name, not a free-text field</h3>
+      <p>
+        If the "+ Add ContextTap" dialog allowed a literal URL, anyone with Control Plane
+        access could make the backend send arbitrary HTTP requests to any host — including
+        internal-only services behind your firewall (a classic SSRF vulnerability). Instead,
+        <code>base_url_setting</code>/<code>endpoint_setting</code>/<code>agent_url_setting</code> must be a
+        <em>name</em> from a code-reviewed allow-list (<code>common/config.py</code>'s
+        <code>DYNAMIC_TAP_ALLOWED_BASE_URL_SETTINGS</code>). Adding a new upstream requires one
+        small code change (new <code>Settings</code> field + allow-list entry) by someone with
+        deploy access — after that, the Control Plane can author unlimited taps against it with
+        zero further code.
+      </p>
+      <h3>Secrets are always referenced by name</h3>
+      <p>Every auth field is the name of an environment variable, never a literal value — <code>API_*</code>-prefixed for dynamic taps, <code>MCP_*</code>-prefixed for MCP servers. This stops a Control-Plane-authored tap from referencing an unrelated secret already configured for something else in the process.</p>
+      <h3>Access control is enforced at execution, not just visibility</h3>
+      <p>The agent always sees every tap exists (so it can reason about capabilities), but a tap is not actually executed if the caller's role isn't on its allow-list — the denial is surfaced, not hidden.</p>
+    </section>
+
+    <section id="deploy">
+      <h2>12. Deployment</h2>
+      <div class="flow">
+        <div class="box">KOB (static hosting)<br><small>web/chat, web/control-plane</small></div>
+        <div class="arrow">→ HTTPS →</div>
+        <div class="box">DataRobot (custom app)<br><small>main.py — all 3 routers</small></div>
+      </div>
+      <p>The backend (<code>main.py</code>) deploys to DataRobot as a custom FastAPI app/container — all domain config lives on its filesystem. Both UIs deploy to KOB as pure static assets, pointing <code>config.js::API_BASE_URL</code> at the DataRobot backend URL. Deploy the Control Plane and Chat UI as <strong>separate</strong> KOB static sites so routing/SSO can restrict the Control Plane to an ops/admin group independently of end-user Chat UI access.</p>
+      <div class="callout warn">
+        <strong>Auth is currently a placeholder.</strong>
+        <code>common/auth.py</code>'s API-key check is not sufficient for production exposure — a
+        static key shipped in a browser-served <code>config.js</code> isn't a real secret. Replace it
+        with real token validation via your IdP's interactive flow before exposing this beyond
+        local/dev or an internal pilot.
+      </div>
+    </section>
+
+    <section id="troubleshooting">
+      <h2>13. Troubleshooting</h2>
+      <h3>401 Unauthorized / 429 Request limit exceeded from the LLM gateway</h3>
+      <p><code>401</code> usually means a scope/route mismatch between your <code>CLIENT_ID</code>'s granted scopes and <code>LLM_BASE_URL</code>'s route. <code>429</code> is a shared capacity/quota issue on that deployment — every real LLM call already retries with exponential backoff before giving up. Use <code>LLM_STUB_MODE=true</code> to keep developing while quota issues are resolved.</p>
+      <h3>Corporate-proxy SSL errors (<code>CERTIFICATE_VERIFY_FAILED</code>)</h3>
+      <p>Common behind a TLS-inspecting corporate proxy. Every outbound client already uses OS-cert-store-based verification to handle this automatically; for a new MCP server specifically, try unchecking "Verify SSL" in its registration if it still fails.</p>
+      <h3>A secret "is not set" even though it's in <code>.env</code></h3>
+      <p>Confirm your env var name matches the required prefix (<code>API_*</code> for dynamic taps, <code>MCP_*</code> for MCP servers) exactly, and restart the backend after editing <code>.env</code> (values are loaded once at process startup).</p>
+      <h3>A domain never gets routed to by the Orchestrator</h3>
+      <p>Its <code>description</code> is almost always the cause — rewrite it as an explicit list of trigger phrases/question types (see §5) rather than a single vague sentence.</p>
+    </section>
+
+  </main>
+</div>
+
+<a class="top-link" href="#toc">↑ Top</a>
+
+<footer>Open Context Framework (OCF) Agentic Platform — User Guide. See the repository <code>README.md</code> for the engineering-oriented reference documentation.</footer>
+</body>
+</html>

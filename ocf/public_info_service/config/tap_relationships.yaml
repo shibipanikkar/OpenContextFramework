@@ -1,0 +1,6 @@
+relationships:
+- from_tap_id: mcp_microsoft_learn_microsoft_docs_search
+  to_tap_id: mcp_microsoft_learn_microsoft_docs_fetch
+  mapping: 'Use the exact contentUrl string from a search result item (results[].contentUrl)
+    as the fetch tool''s url argument. Copy it VERBATIM, including any #fragment anchor
+    — do not shorten, normalize, or strip the URL, or the fetch will return nothing.'

@@ -1,0 +1,138 @@
+body { font-family: -apple-system, Segoe UI, sans-serif; margin: 0; background: #0f172a; color: #e2e8f0; }
+header { padding: 1.5rem 2rem; background: #1e293b; border-bottom: 1px solid #334155; }
+header h1 { margin: 0 0 .25rem 0; font-size: 1.4rem; }
+header p { margin: 0; color: #94a3b8; font-size: .9rem; }
+.header-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.header-row button { margin-top: 0; white-space: nowrap; }
+.llm-test-result { margin-top: 1rem; border-radius: 6px; padding: .75rem; font-size: .85rem; }
+.llm-test-result.ok { background: #052e16; border: 1px solid #22c55e; color: #dcfce7; }
+.llm-test-result.fail { background: #450a0a; border: 1px solid #b91c1c; color: #fecaca; }
+.llm-test-result .llm-test-meta { font-size: .75rem; opacity: .8; margin-bottom: .4rem; }
+.llm-test-result pre { white-space: pre-wrap; margin: 0; font-family: monospace; }
+.llm-active-model-status { background: #0f172a; border: 1px solid #334155; border-radius: 6px; padding: .6rem .8rem; font-size: .85rem; margin-bottom: 1rem; display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.llm-active-model-status button { margin-top: 0; font-size: .75rem; padding: .3rem .6rem; }
+main { padding: 1.5rem 2rem; display: flex; gap: 1.5rem; align-items: flex-start; }
+#domain-list { min-width: 260px; }
+.domain-list-header { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+.domain-list-header h2 { margin: 0; }
+.domain-list-header button { margin-top: 0; font-size: .8rem; padding: .4rem .7rem; }
+.domain-card-actions { display: flex; gap: .4rem; margin-top: .5rem; }
+.domain-card-actions button { margin-top: 0; font-size: .75rem; padding: .3rem .6rem; }
+.domain-card { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: .75rem 1rem; margin-bottom: .75rem; cursor: pointer; }
+.domain-card:hover { border-color: #38bdf8; }
+.domain-card.active-status { border-left: 4px solid #22c55e; }
+.domain-card.coming-soon-status { border-left: 4px solid #f59e0b; }
+.domain-card h4 { margin: 0 0 .25rem 0; }
+.domain-card .meta { font-size: .8rem; color: #94a3b8; }
+
+#domain-detail { flex: 1; }
+.panel { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 1rem; margin-bottom: 1.25rem; }
+.panel h3 { margin-top: 0; }
+
+/* Tabs */
+.tabs { display: flex; gap: .5rem; border-bottom: 1px solid #334155; margin-bottom: 1rem; }
+.tab-btn { background: none; border: none; color: #94a3b8; padding: .6rem 1rem; margin: 0; font-weight: 600; font-size: .875rem; cursor: pointer; border-bottom: 2px solid transparent; border-radius: 0; }
+.tab-btn:hover { color: #e2e8f0; }
+.tab-btn.active { color: #38bdf8; border-bottom-color: #38bdf8; }
+
+.taps-toolbar { display: flex; justify-content: flex-end; align-items: center; margin-bottom: 1rem; gap: 1rem; }
+.tap-card { border: 1px solid #334155; border-radius: 6px; padding: .75rem; margin-bottom: .75rem; }
+.tap-card h4 { margin: 0 0 .25rem 0; font-family: monospace; display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.tap-card .meta { font-size: .8rem; color: #94a3b8; margin-bottom: .5rem; }
+.tap-card .mcp-detail { font-size: .85rem; color: #cbd5e1; font-family: monospace; margin: .5rem 0; word-break: break-all; }
+.tap-card .connection-error { font-size: .8rem; color: #fca5a5; margin: .5rem 0; }
+.tap-card textarea, .tap-card input { width: 100%; box-sizing: border-box; background: #0f172a; color: #e2e8f0; border: 1px solid #334155; border-radius: 4px; padding: .4rem; margin-top: .25rem; font-family: monospace; }
+.tap-source-badge { font-family: -apple-system, Segoe UI, sans-serif; font-size: .65rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; border-radius: 999px; padding: .1rem .5rem; }
+.tap-source-badge.source-code { background: #334155; color: #cbd5e1; }
+.tap-source-badge.source-dynamic { background: #22c55e; color: #052e16; }
+.tap-source-badge.source-mcp { background: #8b5cf6; color: #f5f3ff; }
+.tap-source-badge.override-badge-chip { background: #f59e0b; color: #0f172a; }
+.tap-card-actions { display: flex; gap: .5rem; margin-top: .5rem; }
+.tap-card-actions button { margin-top: 0; }
+.tap-card-actions .danger { background: #b91c1c; color: #fecaca; }
+
+/* Add/Edit dynamic ContextTap modal */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, .6); display: flex; align-items: flex-start; justify-content: center; padding: 2rem; overflow-y: auto; z-index: 100; }
+.modal-overlay[hidden] { display: none; }
+.modal { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 1.5rem; width: 100%; max-width: 620px; }
+.modal h3 { margin-top: 0; }
+.modal label { display: block; font-size: .75rem; text-transform: uppercase; letter-spacing: .03em; color: #94a3b8; margin-top: .9rem; margin-bottom: .25rem; }
+.modal label:first-of-type { margin-top: 0; }
+.modal input, .modal textarea, .modal select { width: 100%; box-sizing: border-box; background: #0f172a; color: #e2e8f0; border: 1px solid #334155; border-radius: 4px; padding: .5rem; font-family: monospace; font-size: .85rem; }
+.modal .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.modal .form-section { margin-top: 1rem; padding-top: 1rem; border-top: 1px dashed #334155; }
+.modal .hint { color: #94a3b8; font-size: .8rem; margin: 0; }
+.modal .modal-actions { display: flex; gap: .5rem; margin-top: 1.25rem; }
+.tap-arg-row { display: grid; grid-template-columns: 1.5fr 1fr auto 2fr auto; gap: .4rem; align-items: center; margin-bottom: .4rem; }
+.tap-arg-row input, .tap-arg-row select { margin-top: 0; }
+.tap-arg-row label.inline { display: flex; align-items: center; gap: .3rem; margin: 0; font-size: .7rem; text-transform: none; color: #cbd5e1; }
+.test-result { margin-top: .5rem; white-space: pre-wrap; background: #0f172a; border: 1px solid #334155; border-radius: 6px; padding: .6rem; font-size: .75rem; max-height: 160px; overflow: auto; }
+.entity-row { display: grid; grid-template-columns: 1fr 2fr 2fr auto; gap: .5rem; margin-bottom: .5rem; }
+.relationship-row { grid-template-columns: 1fr 1fr 2fr auto; }
+.relationship-row select { background: #0f172a; color: #e2e8f0; border: 1px solid #334155; border-radius: 4px; padding: .4rem; }
+.entity-row input, .entity-row textarea { background: #0f172a; color: #e2e8f0; border: 1px solid #334155; border-radius: 4px; padding: .4rem; }
+button { background: #38bdf8; color: #0f172a; border: none; border-radius: 6px; padding: .5rem 1rem; font-weight: 600; cursor: pointer; margin-top: .5rem; }
+button.secondary { background: #334155; color: #e2e8f0; }
+button:hover { opacity: .9; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+pre#markdown-view { white-space: pre-wrap; background: #0f172a; border: 1px solid #334155; border-radius: 6px; padding: 1rem; max-height: 400px; overflow: auto; }
+.roles-badge { display: inline-block; background: #334155; border-radius: 4px; padding: .1rem .4rem; font-size: .75rem; margin-right: .25rem; }
+
+/* Business ontology (Cytoscape.js graph + detail panel) */
+.ontology-toolbar { display: flex; gap: .75rem; align-items: center; }
+.ontology-search-input { flex: 1; background: #0f172a; color: #e2e8f0; border: 1px solid #334155; border-radius: 6px; padding: .5rem .7rem; font-size: .875rem; }
+.ontology-toolbar button { margin-top: 0; }
+
+.ontology-split { display: flex; gap: 1.25rem; align-items: flex-start; }
+.ontology-graph-panel { flex: 2; min-width: 0; padding: 0; overflow: hidden; position: relative; }
+#ontology-graph { width: 100%; height: 70vh; min-height: 500px; background: #0f172a; }
+.ontology-graph-controls { position: absolute; top: .6rem; right: .6rem; z-index: 5; display: flex; gap: .4rem; }
+.ontology-graph-controls button { margin-top: 0; padding: .35rem .6rem; font-size: .85rem; line-height: 1; }
+
+/* Fullscreen mode: the graph panel takes over the viewport so a large
+   ontology can be explored without the fixed-height canvas feeling
+   cramped — toggled via the "Fullscreen" button (JS adds this class). */
+.ontology-graph-panel.fullscreen { position: fixed; inset: 1rem; z-index: 1000; }
+.ontology-graph-panel.fullscreen #ontology-graph { height: 100%; }
+
+.ontology-detail-panel { flex: 1; min-width: 320px; max-height: 70vh; overflow-y: auto; }
+#ontology-detail-empty { color: #64748b; font-size: .875rem; padding: 2rem 0; text-align: center; }
+
+.od-label-row { display: flex; align-items: center; gap: .5rem; margin-bottom: .75rem; }
+.od-class-label { color: #94a3b8; font-size: .85rem; }
+.override-badge { background: #f59e0b; color: #0f172a; border-radius: 999px; padding: .1rem .5rem; font-size: .7rem; font-weight: 700; }
+.od-section { margin-bottom: 1rem; }
+.od-section h4 { margin: 0 0 .35rem 0; font-size: .8rem; color: #cbd5e1; text-transform: uppercase; letter-spacing: .03em; }
+.od-section textarea { width: 100%; box-sizing: border-box; background: #0f172a; color: #e2e8f0; border: 1px solid #334155; border-radius: 4px; padding: .5rem; font-family: monospace; font-size: .8rem; }
+.editorial-note { background: #422006; border: 1px solid #92400e; color: #fde68a; border-radius: 6px; padding: .6rem .75rem; font-size: .8rem; margin: 0; }
+.od-actions { display: flex; gap: .5rem; }
+.od-attributes { display: flex; flex-direction: column; gap: .5rem; max-height: 260px; overflow-y: auto; }
+.od-attribute-row { border: 1px solid #334155; border-radius: 6px; padding: .5rem .6rem; font-size: .8rem; }
+.od-attribute-row strong { font-family: monospace; }
+.od-attribute-row .attr-type { color: #64748b; font-size: .7rem; }
+.od-attribute-row .attr-def { color: #94a3b8; margin-top: .25rem; }
+
+/* Test OCF — direct OCF access chat (bypasses the Orchestrator) */
+.ocf-test-toolbar { display: flex; align-items: center; gap: .75rem; margin-bottom: 1rem; }
+.ocf-test-toolbar label { font-size: .75rem; text-transform: uppercase; letter-spacing: .03em; color: #94a3b8; white-space: nowrap; }
+.ocf-test-toolbar input { flex: 0 0 260px; background: #0f172a; color: #e2e8f0; border: 1px solid #334155; border-radius: 6px; padding: .5rem .7rem; font-size: .85rem; }
+.ocf-test-messages { display: flex; flex-direction: column; gap: .75rem; min-height: 200px; max-height: 500px; overflow-y: auto; padding: .5rem; margin-bottom: 1rem; background: #0f172a; border: 1px solid #334155; border-radius: 8px; }
+.ocf-test-empty { color: #64748b; font-size: .875rem; text-align: center; padding: 2rem 0; margin: 0; }
+.ocf-test-msg { display: flex; }
+.ocf-test-msg.user { justify-content: flex-end; }
+.ocf-test-msg.assistant { justify-content: flex-start; }
+.ocf-test-bubble { max-width: 80%; background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: .6rem .8rem; font-size: .875rem; }
+.ocf-test-msg.user .ocf-test-bubble { background: #0369a1; border-color: #0369a1; color: #f0f9ff; }
+.ocf-test-bubble.ocf-test-error { border-color: #b91c1c; color: #fecaca; }
+.ocf-test-summary { white-space: pre-wrap; }
+.ocf-test-taps-header { margin-top: .6rem; padding-top: .5rem; border-top: 1px dashed #334155; font-size: .75rem; text-transform: uppercase; letter-spacing: .03em; color: #94a3b8; }
+.ocf-test-tap-call { margin-top: .5rem; border: 1px solid #334155; border-radius: 6px; padding: .5rem .6rem; font-size: .8rem; }
+.ocf-test-tap-call.ok { border-left: 3px solid #22c55e; }
+.ocf-test-tap-call.error { border-left: 3px solid #f59e0b; }
+.ocf-test-tap-call.denied { border-left: 3px solid #b91c1c; }
+.ocf-test-tap-id { font-family: monospace; font-weight: 600; margin-bottom: .2rem; }
+.ocf-test-tap-args { color: #94a3b8; font-family: monospace; font-size: .75rem; margin-bottom: .3rem; word-break: break-all; }
+.ocf-test-tap-result { margin: 0; white-space: pre-wrap; background: #0f172a; border-radius: 4px; padding: .4rem .5rem; font-size: .75rem; max-height: 200px; overflow: auto; }
+.ocf-test-composer { display: flex; gap: .5rem; align-items: flex-end; }
+.ocf-test-composer textarea { flex: 1; background: #0f172a; color: #e2e8f0; border: 1px solid #334155; border-radius: 6px; padding: .6rem .8rem; font-size: .875rem; font-family: inherit; resize: vertical; }
+.ocf-test-composer button { margin-top: 0; }

@@ -1,0 +1,79 @@
+taps:
+- tap_id: weather_lookup_tap
+  tap_type: api
+  description: Get current weather conditions (temperature, wind speed) for a location
+    given its latitude and longitude.
+  args_schema:
+  - name: latitude
+    type: number
+    required: true
+    description: ''
+  - name: longitude
+    type: number
+    required: true
+    description: ''
+  config:
+    method: GET
+    base_url_setting: open_meteo_base_url
+    path_template: /v1/forecast
+    query_params:
+      latitude: latitude
+      longitude: longitude
+    fixed_query_params:
+      current: temperature_2m,wind_speed_10m
+    headers: {}
+    auth:
+      type: none
+- tap_id: book_lookup_tap
+  tap_type: api
+  description: Search for books by title, author, or keyword using Open Library's
+    catalog. Returns title, author name(s), and first publish year.
+  args_schema:
+  - name: query
+    type: string
+    required: true
+    description: ''
+  config:
+    method: GET
+    base_url_setting: open_library_base_url
+    path_template: /search.json
+    query_params:
+      q: query
+    fixed_query_params:
+      fields: title,author_name,first_publish_year
+    headers: {}
+    auth:
+      type: none
+- tap_id: country_lookup_tap
+  tap_type: graphql
+  description: Get reference facts for a country (capital, currency, official languages,
+    flag emoji) by its ISO 3166-1 alpha-2 country code.
+  args_schema:
+  - name: code
+    type: string
+    required: true
+    description: ISO 3166-1 alpha-2 country code (e.g. "BR")
+  config:
+    endpoint_setting: countries_graphql_base_url
+    query: "query($code: ID!) {\n  country(code: $code) {\n    name\n    native\n\
+      \    capital\n    currency\n    languages { code name }\n  }\n}"
+    variable_mapping:
+      code: code
+    fixed_variables: {}
+    headers: {}
+    auth:
+      type: none
+- tap_id: greeting_agent_tap
+  tap_type: a2a
+  description: Delegates a greeting/hello request to an external "Hello World" A2A
+    demo agent — useful for testing A2A integration end-to-end.
+  args_schema:
+  - name: utterance
+    type: string
+    required: true
+    description: ''
+  config:
+    agent_url_setting: hello_a2a_agent_url
+    utterance_arg: utterance
+    auth:
+      type: none

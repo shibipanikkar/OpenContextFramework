@@ -1,0 +1,33 @@
+domains:
+- domain_key: public_info_service
+  display_name: Public Information Services
+  description: 'Answers questions about: (1) current weather conditions and forecasts
+
+    for any location (temperature, wind speed) by latitude/longitude;
+
+    (2) book search by title, author, or topic keyword via Open Library
+
+    (returns title, author, publish year); (3) country reference facts
+
+    (capital, currency, official languages) by ISO country code;
+
+    (4) Microsoft technical documentation search, full-article fetch, and
+
+    code sample search via Microsoft Learn; (5) a simple greeting/hello
+
+    exchange via an external A2A demo agent. Use this domain for: weather
+
+    questions, book/author/reading recommendations, country/geography
+
+    facts, "how do I use X Microsoft technology" documentation questions,
+
+    or greeting/hello requests.'
+  status: active
+- domain_key: developer_utilities
+  display_name: Developer Utilities
+  description: 'Answers questions about: (1) currency conversion and exchange rates
+    between currencies; (2) open-source library/package documentation lookup via an
+    MCP server; (3) [A2A agent capability — TBD once verified]. Use this domain for:
+    currency/exchange-rate questions, library/package documentation lookups, or [A2A
+    trigger phrase].'
+  status: active

@@ -1,0 +1,23 @@
+weather_lookup_tap:
+  latitude: Input - decimal latitude of the location to look up (e.g. 48.8566 for
+    Paris).
+  longitude: Input - decimal longitude of the location to look up (e.g. 2.3522 for
+    Paris).
+  current.temperature_2m: Output - current air temperature in Celsius at 2 meters
+    above ground.
+  current.wind_speed_10m: Output - current wind speed in km/h at 10 meters above ground.
+book_lookup_tap:
+  query: 'Input - free-text search term: book title, author name, or topic keyword.'
+  docs[].title: Output - the book title.
+  docs[].author_name: Output - list of author name(s) for the book.
+  docs[].first_publish_year: Output - the year the book was first published.
+country_lookup_tap:
+  code: Input - ISO 3166-1 alpha-2 country code, e.g. "BR" for Brazil.
+  country.name: Output - the country's common English name.
+  country.native: Output - the country's name in its own native language.
+  country.capital: Output - the country's capital city.
+  country.currency: Output - the ISO 4217 currency code used by the country.
+  country.languages: Output - list of official languages, each with a code and name.
+greeting_agent_tap:
+  utterance: Input - free-text greeting/message to send to the external A2A demo agent.
+  text: Output - the agent's reply text, echoing back an acknowledgement of the greeting.

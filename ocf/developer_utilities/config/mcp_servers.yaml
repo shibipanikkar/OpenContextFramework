@@ -1,0 +1,14 @@
+servers:
+  deepwiki:
+    transport: streamable_http
+    url: https://mcp.deepwiki.com/mcp
+    verify_ssl: false
+    command: null
+    args: []
+    auth:
+      type: none
+      token_env: null
+      token_url: null
+      client_id: null
+      client_secret_env: null
+      scope: null

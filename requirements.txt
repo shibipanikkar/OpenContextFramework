@@ -1,0 +1,53 @@
+# ── Optional gateway auth backend (common/llm_auth.py) ──
+# The default LLM_AUTH_BACKEND=generic needs no extra package at all —
+# it's a standards-only OAuth2 client_credentials (RFC 6749) HTTP POST.
+# Uncomment below only if you're using LLM_AUTH_BACKEND=aia_auth (a
+# legacy backend kept for existing Dell GenAI gateway deployments), and
+# add your own --extra-index-url for wherever that package is hosted.
+# aia-auth-client
+# aia==0.2.0
+
+# ── Web / control plane ──
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic==2.10.4
+pydantic-settings==2.7.1
+python-dotenv==1.0.1
+PyYAML==6.0.2
+
+# ── Business ontology (Deliver's OWL/Turtle ontology parsing) ──
+rdflib==7.6.0
+
+# ── Agents (LangGraph + LLM gateway) ──
+httpx==0.28.1
+certifi==2024.12.14
+langchain-core>=0.3.55,<0.4
+langchain-openai==0.3.1
+langgraph==0.2.62
+
+# ── MCP ContextTaps (ocf/mcp_manager.py) ──
+# Pinned to the last langchain-mcp-adapters/mcp releases compatible with
+# this project's langchain-core<0.4 / pydantic==2.10.4 / starlette==0.41.3
+# pins — newer langchain-mcp-adapters (0.2.x+) requires langchain-core>=1.0
+# and newer mcp (2.x / 1.10+) raises its own pydantic/starlette floors past
+# what this project can take without the same cascade breakage documented
+# above for langchain-google-vertexai. Do not bump either without
+# re-verifying the whole pinned stack still resolves.
+mcp==1.12.4
+langchain-mcp-adapters==0.1.14
+
+# ── Anthropic Claude on Vertex AI (an enterprise gateway's /genai/gcp/... route) ──
+# Required for LLM_MODEL=claude-* — see common/llm_auth.py build_vertex_gateway_chat_model.
+# Pinned to the same version the reference project (poc-ontology-api) uses —
+# newer langchain-google-vertexai (3.x) requires langchain-core>=1.0, which
+# breaks langchain-openai==0.3.1 / langgraph==0.2.62 compatibility.
+anthropic[vertex]==0.42.0
+langchain-google-vertexai==2.0.23
+
+# ── Direct Anthropic API (no gateway) — common/llm_providers.py ──
+# Optional: only needed for the "anthropic_direct" model family /
+# LLM_PROVIDER=anthropic. Uncomment to use it.
+# langchain-anthropic==0.3.3
+
+# ── Observability ──
+langfuse==4.12.0

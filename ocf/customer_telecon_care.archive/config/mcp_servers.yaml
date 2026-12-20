@@ -1,0 +1,26 @@
+servers:
+  microsoft_learn:
+    transport: streamable_http
+    url: https://learn.microsoft.com/api/mcp
+    command: null
+    args: []
+    auth:
+      type: none
+      token_env: null
+      token_url: null
+      client_id: null
+      client_secret_env: null
+      scope: null
+  mcp_play_ground:
+    transport: streamable_http
+    url: https://mcpplaygroundonline.com/mcp-complex-server
+    verify_ssl: false
+    command: null
+    args: []
+    auth:
+      type: none
+      token_env: null
+      token_url: null
+      client_id: null
+      client_secret_env: null
+      scope: null

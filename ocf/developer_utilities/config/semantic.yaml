@@ -1,0 +1,13 @@
+currency_exchange_tap:
+  amount: Input - numeric amount to convert.
+  from_currency: Input - ISO 4217 currency code to convert from, e.g. "USD".
+  to_currency: Input - ISO 4217 currency code to convert to, e.g. "EUR".
+  rates: Output - object mapping the target currency code to the converted amount.
+  date: Output - the date the exchange rate was last updated.
+dev_board_agent_tap:
+  utterance: Input - free-text message or question to post to the public A2A Board
+    demo agent.
+  text: Output - the agent's reply text (often a confirmation that the message was
+    posted, with a permalink).
+  data.url: Output - relative URL of the published message on a2aboard.com, if the
+    message was posted.
